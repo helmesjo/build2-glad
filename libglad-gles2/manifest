@@ -19,3 +19,9 @@ depends: * bpkg >= 0.18.0
 depends: * glad == $
 depends: libegl-registry >= 2026.3.19
 depends: libglad-egl == $
+
+requires: python >= 3.9
+
+build-exclude: windows** ; No Python 3 on CI.
+build-exclude: freebsd** ; No Python 3 on CI.
+build-exclude: linux_debian_11*-gcc** ; No Python 3 on CI.

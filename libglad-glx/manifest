@@ -19,6 +19,7 @@ depends: * bpkg >= 0.18.0
 depends: * glad == $
 depends: libglad-gl == $
 
+requires: python >= 3.9
 requires: ; System X11 (Xlib) on Linux and BSD.
 
 # On CI, only the sys configurations below are built, which install X11 as a
@@ -27,6 +28,7 @@ requires: ; System X11 (Xlib) on Linux and BSD.
 builds: none ; Requires system X11.
 
 debian-x11-builds: sys : -static ; No static X11 system library.
+debian-x11-build-exclude: linux_debian_11*-gcc** ; No Python 3 on CI.
 debian-x11-build-include: linux_debian*-**
 debian-x11-build-include: linux_ubuntu*-**
 debian-x11-build-exclude: **
