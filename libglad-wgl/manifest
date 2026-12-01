@@ -19,5 +19,8 @@ depends: * bpkg >= 0.18.0
 depends: * glad == $
 depends: libglad-gl == $
 
+requires: python >= 3.9
+
+build-exclude: windows** ; No Python 3 on CI.
 build-include: windows**
 build-exclude: ** ; WGL is only available on Windows.
