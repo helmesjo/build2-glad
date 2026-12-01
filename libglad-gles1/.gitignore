@@ -30,3 +30,8 @@
 # Compilation database.
 #
 compile_commands.json
+
+# Generated loader (in-source build).
+#
+/include/glad/gles1.h
+/src/gles1.c
