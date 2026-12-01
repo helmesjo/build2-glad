@@ -12,3 +12,6 @@ location: libglad-gles2/
 
 :
 location: libglad-glsc2/
+
+:
+location: libglad-glx/
