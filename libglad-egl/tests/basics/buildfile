@@ -1,0 +1,3 @@
+import libs = libglad-egl%lib{glad-egl}
+
+exe{driver}: {h c}{**} $libs testscript{**}

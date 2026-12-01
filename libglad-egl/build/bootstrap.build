@@ -1,0 +1,7 @@
+project = libglad-egl
+
+using version
+using config
+using test
+using install
+using dist
