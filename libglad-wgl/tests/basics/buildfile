@@ -1,0 +1,3 @@
+import libs = libglad-wgl%lib{glad-wgl}
+
+exe{driver}: {h c}{**} $libs testscript{**}

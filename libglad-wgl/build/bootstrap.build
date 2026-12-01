@@ -1,0 +1,7 @@
+project = libglad-wgl
+
+using version
+using config
+using test
+using install
+using dist
