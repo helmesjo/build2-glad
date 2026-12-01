@@ -3,3 +3,6 @@ location: libglad-egl/
 
 :
 location: libglad-gl/
+
+:
+location: libglad-gles1/
