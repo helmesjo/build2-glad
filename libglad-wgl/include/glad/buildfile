@@ -1,6 +1,51 @@
-pub_hdrs = h{**}
+pub_hdrs = h{wgl}
 
 ./: $pub_hdrs
+
+# Generate the loader with the glad generator from the glad package.
+#
+import! [metadata] glad = glad%exe{glad}
+
+gen = $($glad: glad.generator)
+src = [dir_path] ../../src/
+
+<h{wgl} $src/c{wgl}>: $glad fsdir{$src}
+{{
+  diag glad ($>[1])
+
+  env PYTHONPATH="$gen" -- \
+    $glad --quiet --reproducible \
+    --api 'wgl' --out-path $~ c --loader \
+    &$~/include/*** &$~/src/***
+
+  cp "$~/src/wgl.c" $path($>[1])
+
+  # Upstream's GLAD_API_CALL export macro is shared by all the glad headers
+  # (the first one included defines it for all), which breaks using the
+  # glad libraries as separate DLLs. So give the API its own
+  # GLAD_WGL_API_CALL: prepend an equivalent of upstream's definition and
+  # rename GLAD_API_CALL* throughout.
+  #
+  cat - "$~/include/glad/wgl.h" <<EOI | \
+    sed -e 's/\bGLAD_API_CALL/GLAD_WGL_API_CALL/g' >$path($>[0])
+  #ifndef GLAD_API_CALL
+  #  if !defined(GLAD_API_CALL_EXPORT)
+  #    define GLAD_API_CALL extern
+  #  elif defined(_WIN32) || defined(__CYGWIN__)
+  #    if defined(GLAD_API_CALL_EXPORT_BUILD)
+  #      define GLAD_API_CALL __declspec(dllexport) extern
+  #    else
+  #      define GLAD_API_CALL __declspec(dllimport) extern
+  #    endif
+  #  elif defined(GLAD_API_CALL_EXPORT_BUILD) && defined(__GNUC__)
+  #    define GLAD_API_CALL __attribute__ ((visibility ("default"))) extern
+  #  else
+  #    define GLAD_API_CALL extern
+  #  endif
+  #endif
+
+  EOI
+}}
 
 # Install into the glad/ subdirectory of, say, /usr/include/
 # recreating subdirectories.
