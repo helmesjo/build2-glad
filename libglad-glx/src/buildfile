@@ -1,6 +1,13 @@
 intf_libs = # Interface dependencies.
 impl_libs = # Implementation dependencies.
-#import xxxx_libs += libhello%lib{hello}
+import intf_libs += libglad-gl%lib{glad-gl}
+
+# The generated header includes <X11/Xlib.h> and the loader calls Xlib. X11
+# is imported as an installed system library (with its options read from its
+# x11.pc file) since there is no build2 package for it. Only the shared
+# variant is imported since distributions usually ship no static one.
+#
+import intf_libs += x11%libs{X11}
 
 # Public headers.
 #
@@ -14,7 +21,7 @@ lib{glad-glx}: $pub/{$pub_hdrs}
 
 # Private headers and sources as well as dependencies.
 #
-lib{glad-glx}: {h c}{**} $impl_libs $intf_libs
+lib{glad-glx}: c{glx} $impl_libs $intf_libs
 
 # Build options.
 #
@@ -26,8 +33,16 @@ src_pfx_src = [dir_path] $src_root/src/
 c.poptions =+ "-I$out_pfx_src" "-I$src_pfx_src" \
               "-I$out_pfx_inc" "-I$src_pfx_inc"
 
-#obja{*}: c.poptions += -DGLAD_STATIC_BUILD
-#objs{*}: c.poptions += -DGLAD_SHARED_BUILD
+# The generated header uses these to mark the API for export/import (see
+# include/glad/buildfile).
+#
+objs{*}: c.poptions += -DGLAD_GLX_API_CALL_EXPORT \
+                       -DGLAD_GLX_API_CALL_EXPORT_BUILD
+
+# The built-in loader uses dlopen().
+#
+if ($c.target.class == 'linux')
+  c.libs += -ldl
 
 # Export options.
 #
@@ -37,8 +52,7 @@ lib{glad-glx}:
   c.export.libs = $intf_libs
 }
 
-#liba{glad-glx}: c.export.poptions += -DGLAD_STATIC
-#libs{glad-glx}: c.export.poptions += -DGLAD_SHARED
+libs{glad-glx}: c.export.poptions += -DGLAD_GLX_API_CALL_EXPORT
 
 # For pre-releases use the complete version to make sure they cannot
 # be used in place of another pre-release or the final version. See
