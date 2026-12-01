@@ -1,0 +1,12 @@
+pub_hdrs = h{**}
+
+./: $pub_hdrs
+
+# Install into the glad/ subdirectory of, say, /usr/include/
+# recreating subdirectories.
+#
+h{*}:
+{
+  install         = include/glad/
+  install.subdirs = true
+}
