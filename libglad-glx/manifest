@@ -18,3 +18,21 @@ depends: * build2 >= 0.18.0
 depends: * bpkg >= 0.18.0
 depends: * glad == $
 depends: libglad-gl == $
+
+requires: ; System X11 (Xlib) on Linux and BSD.
+
+# On CI, only the sys configurations below are built, which install X11 as a
+# system package.
+#
+builds: none ; Requires system X11.
+
+debian-x11-builds: sys : -static ; No static X11 system library.
+debian-x11-build-include: linux_debian*-**
+debian-x11-build-include: linux_ubuntu*-**
+debian-x11-build-exclude: **
+debian-x11-build-config: sys:libx11
+
+fedora-x11-builds: sys : -static ; No static X11 system library.
+fedora-x11-build-include: linux_fedora*-**
+fedora-x11-build-exclude: **
+fedora-x11-build-config: sys:libX11
