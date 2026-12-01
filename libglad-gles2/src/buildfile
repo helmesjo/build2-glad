@@ -1,6 +1,13 @@
 intf_libs = # Interface dependencies.
 impl_libs = # Implementation dependencies.
-#import xxxx_libs += libhello%lib{hello}
+import intf_libs += libegl-registry%lib{egl-registry}
+
+# The header does not include <glad/egl.h> but the built-in loader obtains
+# its entry points through libglad-egl, so using it requires calling
+# gladLoaderLoadEGL() first. Make it an interface dependency so that this
+# works without depending on and importing libglad-egl separately.
+#
+import intf_libs += libglad-egl%lib{glad-egl}
 
 # Public headers.
 #
@@ -14,7 +21,7 @@ lib{glad-gles2}: $pub/{$pub_hdrs}
 
 # Private headers and sources as well as dependencies.
 #
-lib{glad-gles2}: {h c}{**} $impl_libs $intf_libs
+lib{glad-gles2}: c{gles2} $impl_libs $intf_libs
 
 # Build options.
 #
@@ -26,8 +33,16 @@ src_pfx_src = [dir_path] $src_root/src/
 c.poptions =+ "-I$out_pfx_src" "-I$src_pfx_src" \
               "-I$out_pfx_inc" "-I$src_pfx_inc"
 
-#obja{*}: c.poptions += -DGLAD_STATIC_BUILD
-#objs{*}: c.poptions += -DGLAD_SHARED_BUILD
+# The generated header uses these to mark the API for export/import (see
+# include/glad/buildfile).
+#
+objs{*}: c.poptions += -DGLAD_GLES2_API_CALL_EXPORT \
+                       -DGLAD_GLES2_API_CALL_EXPORT_BUILD
+
+# The built-in loader uses dlopen().
+#
+if ($c.target.class == 'linux')
+  c.libs += -ldl
 
 # Export options.
 #
@@ -37,8 +52,7 @@ lib{glad-gles2}:
   c.export.libs = $intf_libs
 }
 
-#liba{glad-gles2}: c.export.poptions += -DGLAD_STATIC
-#libs{glad-gles2}: c.export.poptions += -DGLAD_SHARED
+libs{glad-gles2}: c.export.poptions += -DGLAD_GLES2_API_CALL_EXPORT
 
 # For pre-releases use the complete version to make sure they cannot
 # be used in place of another pre-release or the final version. See
