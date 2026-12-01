@@ -30,3 +30,8 @@
 # Compilation database.
 #
 compile_commands.json
+
+# Generated loader (in-source build).
+#
+/include/glad/gl.h
+/src/gl.c
