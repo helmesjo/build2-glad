@@ -9,3 +9,6 @@ location: libglad-gles1/
 
 :
 location: libglad-gles2/
+
+:
+location: libglad-glsc2/

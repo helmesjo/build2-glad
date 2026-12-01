@@ -1,0 +1,7 @@
+project = libglad-glsc2
+
+using version
+using config
+using test
+using install
+using dist

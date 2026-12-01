@@ -1,0 +1,3 @@
+import libs = libglad-glsc2%lib{glad-glsc2}
+
+exe{driver}: {h c}{**} $libs testscript{**}
