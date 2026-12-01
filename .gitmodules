@@ -1,3 +1,6 @@
 [submodule "upstream"]
 	path = upstream
 	url = https://github.com/Dav1dde/glad.git
+[submodule "upstream-jinja"]
+	path = upstream-jinja
+	url = https://github.com/pallets/jinja.git
