@@ -21,3 +21,6 @@ location: libglad-wgl/
 
 :
 location: libglad-vulkan/
+
+:
+location: glad/
