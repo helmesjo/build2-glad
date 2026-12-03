@@ -1,9 +1,17 @@
-: basics
+: metadata
 :
-$* 'World' >'Hello, World!'
+$* --build2-metadata=1 >>~%EOO%
+# build2 buildfile glad
+export.metadata = 1 glad
+glad.name = [string] glad
+%glad\.version = \[string\] '.+'%
+%glad\.checksum = \[string\] '[0-9a-f]{64}'%
+%glad\.generator = \[dir_path\] '.+'%
+EOO
 
-: missing-name
+: generate
 :
-$* 2>>EOE != 0
-error: missing name
-EOE
+env PYTHONPATH="$src_root/generator/" -- \
+  $* --quiet --reproducible --api egl --out-path out c --loader &out/***;
+test -f out/include/glad/egl.h;
+test -f out/src/egl.c
