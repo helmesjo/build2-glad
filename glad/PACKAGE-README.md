@@ -1,7 +1,8 @@
-# glad - An executable
+# glad - Vulkan/GL/GLES/EGL/GLX/WGL loader generator
 
-This is a `build2` package for the [`<UPSTREAM-NAME>`](https://<UPSTREAM-URL>)
-executable. It is a <SUMMARY-OF-FUNCTIONALITY>.
+This is a `build2` package for the [`glad`](https://github.com/Dav1dde/glad)
+executable. It is a Vulkan, OpenGL, OpenGL ES, EGL, GLX, and WGL loader
+generator based on the official Khronos specifications.
 
 Note that the `glad` executable in this package provides `build2` metadata.
 
@@ -13,14 +14,22 @@ To start using `glad` in your project, add the following build-time
 appropriate:
 
 ```
-depends: * glad ^<VERSION>
+depends: * glad ^2.0.8
 ```
 
 Then import the executable in your `buildfile`:
 
 ```
-import! [metadata] <TARGET> = glad%exe{<TARGET>}
+import! [metadata] glad = glad%exe{glad}
 ```
+
+The executable runs the generator with Python 3.9 or later, found as `python3`
+(`python` on Windows) in `PATH`. Unless installation is configured, it first
+tries the interpreter found during the build, which can be specified with
+`config.python3` (`config.python` on Windows). The generator and the Jinja2 and
+MarkupSafe packages it uses are part of this package and are installed into the
+`generator/` subdirectory of its data directory (for example,
+`/usr/share/glad/`).
 
 
 ## Importable targets
@@ -28,18 +37,21 @@ import! [metadata] <TARGET> = glad%exe{<TARGET>}
 This package provides the following importable targets:
 
 ```
-exe{<TARGET>}
+exe{glad}
 ```
 
-<DESCRIPTION-OF-IMPORTABLE-TARGETS>
+The generator, with the same command line as upstream's `glad` command.
+Besides the predefined `glad.name`, `glad.version`, and `glad.checksum`
+metadata variables, it provides `glad.generator`, the directory with the
+generator. When running the executable during the build, set `PYTHONPATH` to
+this directory. For example:
+
+```
+env PYTHONPATH=$($glad: glad.generator) -- \
+  $glad --api 'gl:core' --out-path $~ c --loader
+```
 
 
 ## Configuration variables
 
-This package provides the following configuration variables:
-
-```
-[bool] config.glad.<VARIABLE> ?= false
-```
-
-<DESCRIPTION-OF-CONFIG-VARIABLES>
+This package provides no configuration variables.
