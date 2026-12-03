@@ -1,0 +1,3 @@
+generator/glad symlink=dir
+generator/jinja2 symlink=dir
+generator/markupsafe symlink=dir
