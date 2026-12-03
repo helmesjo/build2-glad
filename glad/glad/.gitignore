@@ -3,3 +3,7 @@ glad
 # Testscript output directory (can be symlink).
 #
 test-glad
+
+# Generated checksum header (in-source build).
+#
+checksum.h
