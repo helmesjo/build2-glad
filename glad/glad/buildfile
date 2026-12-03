@@ -1,6 +1,76 @@
 libs =
 #import libs += libhello%lib{hello}
 
-exe{glad}: {h c}{**} $libs testscript
+# The glad generator (and the Jinja2 and MarkupSafe it uses) that the
+# executable runs.
+#
+gen = [dir_path] ../generator/
+
+exe{glad}: {h c}{** -checksum} h{checksum} $gen/file{** -**.pyc} $libs \
+           testscript
 
 c.poptions =+ "-I$out_root" "-I$src_root"
+
+# The checksum of the generator, which the executable reports in its
+# metadata. Compiling it in also updates the executable (and everything it
+# generated) whenever the generator changes.
+#
+h{checksum}: $gen/file{** -**.pyc}
+{{
+  diag sha256sum ($>)
+  sha256sum --sum-only $path($<) | set cs
+  echo "#define GLAD_CHECKSUM \"$sha256sum($cs)\"" >$path($>)
+}}
+
+# The Python interpreter that the executable searches for in PATH to run the
+# generator.
+#
+exe_python = ($c.target.class == 'windows' ? python : python3)
+
+# The Python interpreter found during the build (in PATH or specified with
+# config.python3).
+#
+if ($build.host.class == 'windows')
+  import! python = python%exe{python}
+else
+  import! python = python3%exe{python3}
+
+# The generator directory that the executable uses (unless PYTHONPATH is set)
+# and reports in its metadata: the installation directory if installation is
+# configured. Otherwise, the executable is only run from the build directory
+# and also tries the Python interpreter found during the build first.
+#
+if ($install.root != [null])
+  exe_gen = [dir_path] $install.resolve([dir_path] data/generator/)
+else
+{
+  exe_gen = [dir_path] $src_root/generator/
+
+  obj{glad}: c.poptions += \
+    "-DGLAD_PYTHON_HINT=\"$replace($string($path($python)), '\', '\\')\""
+}
+
+obj{glad}: c.poptions += \
+  "-DGLAD_VERSION=\"$version\"" \
+  "-DGLAD_PYTHON=\"$exe_python\"" \
+  "-DGLAD_GENERATOR=\"$replace($string($exe_gen), '\', '\\')\""
+
+# Install the generator into the generator/ subdirectory of, say,
+# /usr/share/glad/ recreating subdirectories.
+#
+$gen/file{*}:
+{
+  install         = data/generator/
+  install.subdirs = true
+}
+
+# Metadata (see also --build2-metadata in glad.c). The checksum is only
+# reported by the executable since it is calculated during the build.
+#
+exe{glad}:
+{
+  export.metadata = 1 glad
+  glad.name       = [string] glad
+  glad.version    = [string] $version
+  glad.generator  = [dir_path] $src_root/generator/
+}

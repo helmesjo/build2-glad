@@ -1,1 +1,4 @@
-./: {*/ -build/} doc{README.md PACKAGE-README.md} legal{LICENSE} manifest
+./: {*/ -build/ -generator/}                                 \
+    doc{README.md PACKAGE-README.md}                         \
+    legal{LICENSE LICENSE-jinja2.txt LICENSE-markupsafe.txt} \
+    manifest
