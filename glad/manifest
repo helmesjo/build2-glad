@@ -1,13 +1,16 @@
 : 1
 name: glad
-version: 0.1.0-a.0.z
+version: 2.0.8-a.0.z
 language: c
-summary: glad C executable
-license: other: proprietary ; Not free/open source.
+summary: Vulkan/GL/GLES/EGL/GLX/WGL loader generator
+topics: OpenGL, Vulkan, loader, code generator, glad
+license: MIT AND Apache-2.0 AND BSD-3-Clause ; glad, Khronos specifications, Jinja2 and MarkupSafe.
 description-file: README.md
 package-description-file: PACKAGE-README.md
-url: https://example.org/upstream
-email: upstream@example.org
+url: https://github.com/Dav1dde/glad
+doc-url: https://github.com/Dav1dde/glad/wiki
+src-url: https://github.com/Dav1dde/glad
+email: github@dav1d.de
 package-url: https://github.com/build2-packaging/glad
 package-email: packaging@build2.org ; Mailing list.
 depends: * build2 >= 0.18.0
