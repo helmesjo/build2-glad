@@ -1,3 +1,10 @@
 import libs = libglad-wgl%lib{glad-wgl}
 
 exe{driver}: {h c}{**} $libs testscript{**}
+
+# Check the extensions only if all of them are known to be generated (not
+# the case when testing an installed library, for example).
+#
+if ($defined(config.libglad_wgl.extensions) && \
+    $null($config.libglad_wgl.extensions))
+  c.poptions += -DALL_EXTENSIONS

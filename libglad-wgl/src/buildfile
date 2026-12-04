@@ -34,7 +34,7 @@ objs{*}: c.poptions += -DGLAD_WGL_API_CALL_EXPORT \
 
 # The built-in loader uses wglGetProcAddress().
 #
-if ($c.target.class == 'windows')
+if ($config.libglad_wgl.loader && $c.target.class == 'windows')
   c.libs += ($c.target.system == 'mingw32' ? -lopengl32 : opengl32.lib)
 
 # Export options.
