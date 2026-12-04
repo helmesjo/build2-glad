@@ -1,8 +1,10 @@
 #include <glad/egl.h>
 
-// The loader is generated with all extensions.
-#ifndef EGL_KHR_image_base
-#  error EGL_KHR_image_base is not defined
+// By default the loader is generated with all extensions (see buildfile).
+#ifdef ALL_EXTENSIONS
+#  ifndef EGL_KHR_image_base
+#    error EGL_KHR_image_base is not defined
+#  endif
 #endif
 
 #undef NDEBUG
@@ -27,8 +29,10 @@ int main (void)
   // library.
   assert (glad_eglGetDisplay == NULL);
 
+#ifdef GLAD_OPTION_EGL_LOADER
   // The built-in loader can be unloaded without having been loaded.
   gladLoaderUnloadEGL ();
+#endif
 
   return 0;
 }
