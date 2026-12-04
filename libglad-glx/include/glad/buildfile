@@ -9,13 +9,39 @@ import! [metadata] glad = glad%exe{glad}
 gen = $($glad: glad.generator)
 src = [dir_path] ../../src/
 
+# The generator options (see build/root.build).
+#
+api = glx
+
+if ($config.libglad_glx.version != [null])
+  api = "$api=$config.libglad_glx.version"
+
+opts =
+
+if! $null($config.libglad_glx.extensions)
+{
+  exts = $regex.merge($config.libglad_glx.extensions, '(.+)', '\1', ',')
+  opts += "--extensions=$exts"
+}
+
+c_opts =
+
+if $config.libglad_glx.loader
+  c_opts += --loader
+
+if $config.libglad_glx.alias
+  c_opts += --alias
+
+if $config.libglad_glx.debug
+  c_opts += --debug
+
 <h{glx} $src/c{glx}>: $glad fsdir{$src}
 {{
   diag glad ($>[1])
 
   env PYTHONPATH="$gen" -- \
-    $glad --quiet --reproducible \
-    --api 'glx' --out-path $~ c --loader \
+    $glad --quiet --reproducible --api "$api" $opts --out-path $~ \
+    c $c_opts \
     &$~/include/*** &$~/src/***
 
   cp "$~/src/glx.c" $path($>[1])

@@ -1,8 +1,10 @@
 #include <glad/glx.h>
 
-// The loader is generated with all extensions.
-#ifndef GLX_ARB_create_context
-#  error GLX_ARB_create_context is not defined
+// By default the loader is generated with all extensions (see buildfile).
+#ifdef ALL_EXTENSIONS
+#  ifndef GLX_ARB_create_context
+#    error GLX_ARB_create_context is not defined
+#  endif
 #endif
 
 #undef NDEBUG
@@ -27,8 +29,10 @@ int main (void)
   // library.
   assert (glad_glXQueryVersion == NULL);
 
+#ifdef GLAD_OPTION_GLX_LOADER
   // The built-in loader can be unloaded without having been loaded.
   gladLoaderUnloadGLX ();
+#endif
 
   return 0;
 }

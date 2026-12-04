@@ -1,3 +1,16 @@
+# The glad generator options (see the configuration variables in
+# PACKAGE-README.md for details).
+#
+config [string] config.libglad_glx.version ?= [null]
+config [strings] config.libglad_glx.extensions ?= [null]
+config [bool] config.libglad_glx.loader ?= true
+config [bool] config.libglad_glx.alias ?= false
+config [bool] config.libglad_glx.debug ?= false
+
+assert ($config.libglad_glx.version == [null] || \
+        $regex.match($config.libglad_glx.version, '[0-9]+\.[0-9]+')) \
+  "invalid config.libglad_glx.version value '$config.libglad_glx.version'"
+
 # Uncomment to suppress warnings coming from external libraries.
 #
 #c.internal.scope = current
