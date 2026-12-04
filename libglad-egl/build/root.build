@@ -1,3 +1,22 @@
+# The glad generator options (see the configuration variables in
+# PACKAGE-README.md for details).
+#
+config [string] config.libglad_egl.version ?= 1.5
+config [strings] config.libglad_egl.extensions ?= [null]
+config [bool] config.libglad_egl.loader ?= true
+config [bool] config.libglad_egl.alias ?= false
+config [bool] config.libglad_egl.debug ?= false
+config [bool] config.libglad_egl.on_demand ?= false
+
+# The version is a string that dependents compare directly, for example
+# ($config.libglad_egl.version >= 1.4). Such a comparison is lexicographic and
+# is only correct while the major and minor versions are single digits
+# (wrong: '1.10' < '1.4'). If glad gains such a version, switch to separate
+# numeric major and minor variables instead of relaxing this check.
+#
+assert ($regex.match($config.libglad_egl.version, '[0-9]\.[0-9]')) \
+  "config.libglad_egl.version must be <major>.<minor> with single digits"
+
 # Uncomment to suppress warnings coming from external libraries.
 #
 #c.internal.scope = current

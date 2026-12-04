@@ -11,13 +11,39 @@ import! [metadata] glad = glad%exe{glad}
 gen = $($glad: glad.generator)
 src = [dir_path] ../../src/
 
+# The generator options (see build/root.build).
+#
+api = "egl=$config.libglad_egl.version"
+
+opts =
+
+if! $null($config.libglad_egl.extensions)
+{
+  exts = $regex.merge($config.libglad_egl.extensions, '(.+)', '\1', ',')
+  opts += "--extensions=$exts"
+}
+
+c_opts =
+
+if $config.libglad_egl.loader
+  c_opts += --loader
+
+if $config.libglad_egl.alias
+  c_opts += --alias
+
+if $config.libglad_egl.debug
+  c_opts += --debug
+
+if $config.libglad_egl.on_demand
+  c_opts += --on-demand
+
 <h{egl} $src/c{egl}>: $glad fsdir{$src}
 {{
   diag glad ($>[1])
 
   env PYTHONPATH="$gen" -- \
-    $glad --quiet --reproducible \
-    --api 'egl' --out-path $~ c --loader \
+    $glad --quiet --reproducible --api "$api" $opts --out-path $~ \
+    c $c_opts \
     &$~/include/*** &$~/src/***
 
   cp "$~/src/egl.c" $path($>[1])

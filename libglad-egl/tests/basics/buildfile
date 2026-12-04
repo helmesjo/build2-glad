@@ -1,3 +1,10 @@
 import libs = libglad-egl%lib{glad-egl}
 
 exe{driver}: {h c}{**} $libs testscript{**}
+
+# Check the extensions only if all of them are known to be generated (not
+# the case when testing an installed library, for example).
+#
+if ($defined(config.libglad_egl.extensions) && \
+    $null($config.libglad_egl.extensions))
+  c.poptions += -DALL_EXTENSIONS
