@@ -1,3 +1,29 @@
+# The glad generator options (see the configuration variables in
+# PACKAGE-README.md for details).
+#
+config [string] config.libglad_gles1.version ?= 1.0
+config [strings] config.libglad_gles1.extensions ?= [null]
+config [bool] config.libglad_gles1.loader ?= true
+config [bool] config.libglad_gles1.alias ?= false
+config [bool] config.libglad_gles1.debug ?= false
+config [bool] config.libglad_gles1.mx ?= false
+config [bool] config.libglad_gles1.on_demand ?= false
+
+# The version is a string that dependents compare directly, for example
+# ($config.libglad_gles1.version >= 1.0). Such a comparison is lexicographic
+# and is only correct while the major and minor versions are single digits
+# (wrong: '1.10' < '1.4'). If glad gains such a version, switch to separate
+# numeric major and minor variables instead of relaxing this check.
+#
+assert ($regex.match($config.libglad_gles1.version, '[0-9]\.[0-9]')) \
+  "config.libglad_gles1.version must be <major>.<minor> with single digits"
+
+assert (!($config.libglad_gles1.mx && $config.libglad_gles1.debug)) \
+  'config.libglad_gles1.mx and config.libglad_gles1.debug cannot both be true'
+
+assert (!($config.libglad_gles1.mx && $config.libglad_gles1.on_demand)) \
+  'config.libglad_gles1.mx and config.libglad_gles1.on_demand cannot both be true'
+
 # Uncomment to suppress warnings coming from external libraries.
 #
 #c.internal.scope = current
