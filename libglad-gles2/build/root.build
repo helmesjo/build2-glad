@@ -1,3 +1,20 @@
+# The glad generator options (see the configuration variables in
+# PACKAGE-README.md for details).
+#
+config [string] config.libglad_gles2.version ?= [null]
+config [strings] config.libglad_gles2.extensions ?= [null]
+config [bool] config.libglad_gles2.loader ?= true
+config [bool] config.libglad_gles2.alias ?= false
+config [bool] config.libglad_gles2.debug ?= false
+config [bool] config.libglad_gles2.mx ?= false
+
+assert ($config.libglad_gles2.version == [null] || \
+        $regex.match($config.libglad_gles2.version, '[0-9]+\.[0-9]+')) \
+  "invalid config.libglad_gles2.version value '$config.libglad_gles2.version'"
+
+assert (!($config.libglad_gles2.mx && $config.libglad_gles2.debug)) \
+  'config.libglad_gles2.mx and config.libglad_gles2.debug cannot both be true'
+
 # Uncomment to suppress warnings coming from external libraries.
 #
 #c.internal.scope = current

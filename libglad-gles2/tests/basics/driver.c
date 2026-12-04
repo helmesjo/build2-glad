@@ -1,9 +1,16 @@
 #include <glad/gles2.h>
-#include <glad/egl.h>
 
-// The loader is generated with all extensions.
-#ifndef GL_KHR_debug
-#  error GL_KHR_debug is not defined
+// The built-in loader requires the EGL loader, which comes with this
+// library as an interface dependency.
+#ifdef GLAD_OPTION_GLES2_LOADER
+#  include <glad/egl.h>
+#endif
+
+// By default the loader is generated with all extensions (see buildfile).
+#ifdef ALL_EXTENSIONS
+#  ifndef GL_KHR_debug
+#    error GL_KHR_debug is not defined
+#  endif
 #endif
 
 #undef NDEBUG
@@ -21,6 +28,18 @@ null_proc (const char* name)
 
 int main (void)
 {
+#ifdef GLAD_OPTION_GLES2_MX
+  GladGLES2Context ctx = {0};
+
+  // With nothing resolved no version is reported as loaded.
+  assert (gladLoadGLES2Context (&ctx, null_proc) == 0);
+  assert (ctx.Clear == NULL);
+
+#  ifdef GLAD_OPTION_GLES2_LOADER
+  // The built-in loader can be unloaded without having been loaded.
+  gladLoaderUnloadGLES2Context (&ctx);
+#  endif
+#else
   // With nothing resolved no version is reported as loaded.
   assert (gladLoadGLES2 (null_proc) == 0);
 
@@ -28,13 +47,17 @@ int main (void)
   // library.
   assert (glad_glClear == NULL);
 
-  // The built-in loader requires the EGL loader, which comes with this
-  // library as an interface dependency. Referencing its entry point checks
-  // that its header is available and its data is imported from libglad-egl.
-  assert (glad_eglGetProcAddress == NULL);
-
+#  ifdef GLAD_OPTION_GLES2_LOADER
   // The built-in loader can be unloaded without having been loaded.
   gladLoaderUnloadGLES2 ();
+#  endif
+#endif
+
+#ifdef GLAD_OPTION_GLES2_LOADER
+  // Referencing the EGL loader entry point checks that its header is
+  // available and its data is imported from libglad-egl.
+  assert (glad_eglGetProcAddress == NULL);
+#endif
 
   return 0;
 }
