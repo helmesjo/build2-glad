@@ -11,13 +11,39 @@ import! [metadata] glad = glad%exe{glad}
 gen = $($glad: glad.generator)
 src = [dir_path] ../../src/
 
+# The generator options (see build/root.build).
+#
+api = glsc2
+
+if ($config.libglad_glsc2.version != [null])
+  api = "$api=$config.libglad_glsc2.version"
+
+opts =
+
+if! $null($config.libglad_glsc2.extensions)
+{
+  exts = $regex.merge($config.libglad_glsc2.extensions, '(.+)', '\1', ',')
+  opts += "--extensions=$exts"
+}
+
+c_opts =
+
+if $config.libglad_glsc2.alias
+  c_opts += --alias
+
+if $config.libglad_glsc2.debug
+  c_opts += --debug
+
+if $config.libglad_glsc2.mx
+  c_opts += --mx
+
 <h{glsc2} $src/c{glsc2}>: $glad fsdir{$src}
 {{
   diag glad ($>[1])
 
   env PYTHONPATH="$gen" -- \
-    $glad --quiet --reproducible \
-    --api 'glsc2' --out-path $~ c --loader \
+    $glad --quiet --reproducible --api "$api" $opts --out-path $~ \
+    c $c_opts \
     &$~/include/*** &$~/src/***
 
   cp "$~/src/glsc2.c" $path($>[1])

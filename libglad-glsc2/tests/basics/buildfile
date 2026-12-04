@@ -1,3 +1,10 @@
 import libs = libglad-glsc2%lib{glad-glsc2}
 
 exe{driver}: {h c}{**} $libs testscript{**}
+
+# Check the extensions only if all of them are known to be generated (not
+# the case when testing an installed library, for example).
+#
+if ($defined(config.libglad_glsc2.extensions) && \
+    $null($config.libglad_glsc2.extensions))
+  c.poptions += -DALL_EXTENSIONS
