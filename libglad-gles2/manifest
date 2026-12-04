@@ -18,7 +18,7 @@ depends: * build2 >= 0.18.0
 depends: * bpkg >= 0.18.0
 depends: * glad == $
 depends: libegl-registry >= 2026.3.19
-depends: libglad-egl == $
+depends: libglad-egl == $ ? ($config.libglad_gles2.loader)
 
 requires: python >= 3.9
 

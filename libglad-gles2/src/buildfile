@@ -2,12 +2,14 @@ intf_libs = # Interface dependencies.
 impl_libs = # Implementation dependencies.
 import intf_libs += libegl-registry%lib{egl-registry}
 
-# The header does not include <glad/egl.h> but the built-in loader obtains
-# its entry points through libglad-egl, so using it requires calling
-# gladLoaderLoadEGL() first. Make it an interface dependency so that this
-# works without depending on and importing libglad-egl separately.
+# The header does not include <glad/egl.h> but the built-in loader (if
+# enabled) obtains its entry points through libglad-egl, so using it
+# requires calling gladLoaderLoadEGL() first. Make it an interface
+# dependency so that this works without depending on and importing
+# libglad-egl separately.
 #
-import intf_libs += libglad-egl%lib{glad-egl}
+if $config.libglad_gles2.loader
+  import intf_libs += libglad-egl%lib{glad-egl}
 
 # Public headers.
 #
@@ -41,7 +43,7 @@ objs{*}: c.poptions += -DGLAD_GLES2_API_CALL_EXPORT \
 
 # The built-in loader uses dlopen().
 #
-if ($c.target.class == 'linux')
+if ($config.libglad_gles2.loader && $c.target.class == 'linux')
   c.libs += -ldl
 
 # Export options.

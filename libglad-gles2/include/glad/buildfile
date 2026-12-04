@@ -11,13 +11,42 @@ import! [metadata] glad = glad%exe{glad}
 gen = $($glad: glad.generator)
 src = [dir_path] ../../src/
 
+# The generator options (see build/root.build).
+#
+api = "gles2=$config.libglad_gles2.version"
+
+opts =
+
+if! $null($config.libglad_gles2.extensions)
+{
+  exts = $regex.merge($config.libglad_gles2.extensions, '(.+)', '\1', ',')
+  opts += "--extensions=$exts"
+}
+
+c_opts =
+
+if $config.libglad_gles2.loader
+  c_opts += --loader
+
+if $config.libglad_gles2.alias
+  c_opts += --alias
+
+if $config.libglad_gles2.debug
+  c_opts += --debug
+
+if $config.libglad_gles2.mx
+  c_opts += --mx
+
+if $config.libglad_gles2.on_demand
+  c_opts += --on-demand
+
 <h{gles2} $src/c{gles2}>: $glad fsdir{$src}
 {{
   diag glad ($>[1])
 
   env PYTHONPATH="$gen" -- \
-    $glad --quiet --reproducible \
-    --api 'gles2' --out-path $~ c --loader \
+    $glad --quiet --reproducible --api "$api" $opts --out-path $~ \
+    c $c_opts \
     &$~/include/*** &$~/src/***
 
   cp "$~/src/gles2.c" $path($>[1])
