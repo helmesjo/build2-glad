@@ -9,13 +9,39 @@ import! [metadata] glad = glad%exe{glad}
 gen = $($glad: glad.generator)
 src = [dir_path] ../../src/
 
+# The generator options (see build/root.build).
+#
+api = wgl
+
+if ($config.libglad_wgl.version != [null])
+  api = "$api=$config.libglad_wgl.version"
+
+opts =
+
+if! $null($config.libglad_wgl.extensions)
+{
+  exts = $regex.merge($config.libglad_wgl.extensions, '(.+)', '\1', ',')
+  opts += "--extensions=$exts"
+}
+
+c_opts =
+
+if $config.libglad_wgl.loader
+  c_opts += --loader
+
+if $config.libglad_wgl.alias
+  c_opts += --alias
+
+if $config.libglad_wgl.debug
+  c_opts += --debug
+
 <h{wgl} $src/c{wgl}>: $glad fsdir{$src}
 {{
   diag glad ($>[1])
 
   env PYTHONPATH="$gen" -- \
-    $glad --quiet --reproducible \
-    --api 'wgl' --out-path $~ c --loader \
+    $glad --quiet --reproducible --api "$api" $opts --out-path $~ \
+    c $c_opts \
     &$~/include/*** &$~/src/***
 
   cp "$~/src/wgl.c" $path($>[1])

@@ -1,8 +1,10 @@
 #include <glad/wgl.h>
 
-// The loader is generated with all extensions.
-#ifndef WGL_ARB_create_context
-#  error WGL_ARB_create_context is not defined
+// By default the loader is generated with all extensions (see buildfile).
+#ifdef ALL_EXTENSIONS
+#  ifndef WGL_ARB_create_context
+#    error WGL_ARB_create_context is not defined
+#  endif
 #endif
 
 #undef NDEBUG
@@ -25,7 +27,7 @@ int main (void)
 
   // Referencing an entry point checks that its data is imported from the
   // library.
-  assert (glad_wglCreateContextAttribsARB == NULL);
+  assert (glad_wglGetExtensionsStringARB == NULL);
 
   return 0;
 }
