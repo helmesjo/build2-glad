@@ -11,13 +11,42 @@ import! [metadata] glad = glad%exe{glad}
 gen = $($glad: glad.generator)
 src = [dir_path] ../../src/
 
+# The generator options (see build/root.build).
+#
+api = "gl:$config.libglad_gl.profile=$config.libglad_gl.version"
+
+opts =
+
+if! $null($config.libglad_gl.extensions)
+{
+  exts = $regex.merge($config.libglad_gl.extensions, '(.+)', '\1', ',')
+  opts += "--extensions=$exts"
+}
+
+c_opts =
+
+if $config.libglad_gl.loader
+  c_opts += --loader
+
+if $config.libglad_gl.alias
+  c_opts += --alias
+
+if $config.libglad_gl.debug
+  c_opts += --debug
+
+if $config.libglad_gl.mx
+  c_opts += --mx
+
+if $config.libglad_gl.on_demand
+  c_opts += --on-demand
+
 <h{gl} $src/c{gl}>: $glad fsdir{$src}
 {{
   diag glad ($>[1])
 
   env PYTHONPATH="$gen" -- \
-    $glad --quiet --reproducible \
-    --api 'gl:compatibility' --out-path $~ c --loader \
+    $glad --quiet --reproducible --api "$api" $opts --out-path $~ \
+    c $c_opts \
     &$~/include/*** &$~/src/***
 
   cp "$~/src/gl.c" $path($>[1])

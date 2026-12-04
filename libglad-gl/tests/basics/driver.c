@@ -1,8 +1,19 @@
 #include <glad/gl.h>
 
-// The loader is generated with all extensions.
-#ifndef GL_KHR_debug
-#  error GL_KHR_debug is not defined
+// By default the loader is generated with all extensions (see buildfile).
+#ifdef ALL_EXTENSIONS
+#  ifndef GL_KHR_debug
+#    error GL_KHR_debug is not defined
+#  endif
+#endif
+
+// The fake implementation test below needs the global API (no multiple
+// contexts), loading up front (not on demand), OpenGL 4.6, all the
+// extensions, and no aliasing.
+#if !defined(GLAD_OPTION_GL_MX) && !defined(GLAD_OPTION_GL_ON_DEMAND) && \
+    !defined(GLAD_OPTION_GL_ALIAS) && defined(GL_VERSION_4_6) &&         \
+    defined(ALL_EXTENSIONS)
+#  define FAKE_TEST
 #endif
 
 #undef NDEBUG
@@ -10,6 +21,23 @@
 #include <stddef.h>
 #include <string.h>
 
+#ifdef GLAD_OPTION_GL_ON_DEMAND
+// A fake glGetError() and a load function that resolves only it. No error
+// is reported, which keeps the debug post callback quiet.
+static GLenum GLAD_API_PTR
+fake_get_error (void)
+{
+  return GL_NO_ERROR;
+}
+
+static GLADapiproc
+get_error_proc (const char* name)
+{
+  return strcmp (name, "glGetError") == 0
+    ? (GLADapiproc) fake_get_error
+    : NULL;
+}
+#else
 // A load function that resolves every entry point to NULL, so this test
 // needs no OpenGL context.
 static GLADapiproc
@@ -18,7 +46,9 @@ null_proc (const char* name)
   (void) name;
   return NULL;
 }
+#endif
 
+#ifdef FAKE_TEST
 // A fake OpenGL 4.6 implementation that advertises GL_ARB_bindless_texture
 // as its only extension. The loader only calls the three query functions
 // and every other entry point resolves to sentinel, which is never called.
@@ -62,9 +92,32 @@ fake_proc (const char* name)
 
   return (GLADapiproc) sentinel;
 }
+#endif
 
 int main (void)
 {
+#ifdef GLAD_OPTION_GL_MX
+  GladGLContext ctx = {0};
+
+  // With nothing resolved no version is reported as loaded.
+  assert (gladLoadGLContext (&ctx, null_proc) == 0);
+  assert (ctx.GetError == NULL);
+
+#  ifdef GLAD_OPTION_GL_LOADER
+  // The built-in loader can be unloaded without having been loaded.
+  gladLoaderUnloadGLContext (&ctx);
+#  endif
+#elif defined(GLAD_OPTION_GL_ON_DEMAND)
+  // An entry point is resolved with the on-demand loader on its first call.
+  gladSetGLOnDemandLoader (get_error_proc);
+  assert (glGetError () == GL_NO_ERROR);
+  assert ((GLADapiproc) glad_glGetError == (GLADapiproc) fake_get_error);
+
+#  ifdef GLAD_OPTION_GL_LOADER
+  // The built-in loader can be unloaded without having been loaded.
+  gladLoaderUnloadGL ();
+#  endif
+#else
   // With nothing resolved no version is reported as loaded.
   assert (gladLoadGL (null_proc) == 0);
 
@@ -72,6 +125,7 @@ int main (void)
   // library.
   assert (glad_glGetError == NULL);
 
+#  ifdef FAKE_TEST
   // The fake implementation is detected as OpenGL 4.6 and the entry points
   // the library loads are seen here, for the core version and for the
   // advertised extension only.
@@ -84,9 +138,13 @@ int main (void)
 
   assert (GLAD_GL_NV_mesh_shader == 0);
   assert (glad_glDrawMeshTasksNV == NULL);
+#  endif
 
+#  ifdef GLAD_OPTION_GL_LOADER
   // The built-in loader can be unloaded without having been loaded.
   gladLoaderUnloadGL ();
+#  endif
+#endif
 
   return 0;
 }
