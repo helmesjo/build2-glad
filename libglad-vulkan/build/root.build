@@ -1,3 +1,20 @@
+# The glad generator options (see the configuration variables in
+# PACKAGE-README.md for details).
+#
+config [string] config.libglad_vulkan.version ?= [null]
+config [strings] config.libglad_vulkan.extensions ?= [null]
+config [bool] config.libglad_vulkan.loader ?= true
+config [bool] config.libglad_vulkan.alias ?= false
+config [bool] config.libglad_vulkan.debug ?= false
+config [bool] config.libglad_vulkan.mx ?= false
+
+assert ($config.libglad_vulkan.version == [null] || \
+        $regex.match($config.libglad_vulkan.version, '[0-9]+\.[0-9]+')) \
+  "invalid config.libglad_vulkan.version value '$config.libglad_vulkan.version'"
+
+assert (!($config.libglad_vulkan.mx && $config.libglad_vulkan.debug)) \
+  'config.libglad_vulkan.mx and config.libglad_vulkan.debug cannot both be true'
+
 # Uncomment to suppress warnings coming from external libraries.
 #
 #c.internal.scope = current

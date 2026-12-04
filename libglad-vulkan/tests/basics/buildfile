@@ -1,3 +1,10 @@
 import libs = libglad-vulkan%lib{glad-vulkan}
 
 exe{driver}: {h c}{**} $libs testscript{**}
+
+# Check the extensions only if all of them are known to be generated (not
+# the case when testing an installed library, for example).
+#
+if ($defined(config.libglad_vulkan.extensions) && \
+    $null($config.libglad_vulkan.extensions))
+  c.poptions += -DALL_EXTENSIONS
