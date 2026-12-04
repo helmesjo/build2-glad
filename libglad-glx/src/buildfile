@@ -41,7 +41,7 @@ objs{*}: c.poptions += -DGLAD_GLX_API_CALL_EXPORT \
 
 # The built-in loader uses dlopen().
 #
-if ($c.target.class == 'linux')
+if ($config.libglad_glx.loader && $c.target.class == 'linux')
   c.libs += -ldl
 
 # Export options.
