@@ -1,6 +1,6 @@
 : 1
 name: glad
-version: 2.0.8-a.0.z
+version: 2.0.8
 language: c
 summary: Vulkan/GL/GLES/EGL/GLX/WGL loader generator
 topics: OpenGL, Vulkan, loader, code generator, glad
