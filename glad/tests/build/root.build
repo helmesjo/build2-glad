@@ -1,0 +1,16 @@
+# Only configure the C compiler (for the test target) since nothing is
+# compiled.
+#
+using c.config
+
+# The glad executable that we are testing and its generator directory from
+# the metadata (see the testscript).
+#
+import! [metadata] glad = glad%exe{glad}
+testscript{*}: test = $glad
+
+glad_generator = $($glad: glad.generator)
+
+# The test target for cross-testing (running tests under Wine, etc).
+#
+test.target = $c.target

@@ -1,0 +1,10 @@
+# Generate a loader the way dependents do: with PYTHONPATH set to the
+# generator directory from the executable's metadata (which an installed
+# executable determines itself).
+#
+: generate
+:
+env PYTHONPATH="$glad_generator" -- \
+  $* --quiet --reproducible --api egl --out-path out c --loader &out/***;
+test -f out/include/glad/egl.h;
+test -f out/src/egl.c
