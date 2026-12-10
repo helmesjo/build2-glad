@@ -1,0 +1,7 @@
+: 1
+name: glad
+version: 2.0.8
+language: c
+summary: Vulkan/GL/GLES/EGL/GLX/WGL loader generator
+license: MIT AND Apache-2.0 AND BSD-3-Clause; glad, Khronos specifications,\
+ Jinja2 and MarkupSafe.
